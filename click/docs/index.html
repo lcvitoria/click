@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios de Inadimplência — Riosset Engenharia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-med: rgba(0,0,0,0.14);
+    --text-primary: #1A1917;
+    --text-secondary: #6B6860;
+    --text-tertiary: #9E9C96;
+    --red: #C0392B;
+    --red-bg: #FDF0EE;
+    --amber: #9A5F0F;
+    --amber-bg: #FDF5E8;
+    --green: #2D6A3F;
+    --green-bg: #EDF5F0;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  .header {
+    border-bottom: 1px solid var(--border-med);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 24px; font-weight: 400; letter-spacing: -.3px; }
+  h1 strong { font-weight: 500; }
+  .header-right { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-secondary); text-align: right; }
+
+  /* Último relatório em destaque */
+  .destaque {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--red);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow .15s;
+  }
+  .destaque:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+  .destaque-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+  .destaque-data {
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -.3px;
+  }
+  .destaque-meta { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .destaque-arrow { font-size: 22px; color: var(--text-tertiary); }
+
+  /* Seção histórico */
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+  }
+
+  .lista { display: flex; flex-direction: column; gap: 8px; }
+
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    transition: background .12s;
+  }
+  .item:hover { background: #F0EEE9; }
+  .item-data { font-weight: 500; font-size: 14px; }
+  .item-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; font-family: 'DM Mono', monospace; }
+  .item-arrow { color: var(--text-tertiary); font-size: 16px; }
+
+  .vazio {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-tertiary);
+    font-size: 14px;
+  }
+  .vazio strong { display: block; font-size: 16px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <div class="eyebrow">Riosset Engenharia LTDA</div>
+      <h1>Relatórios de <strong>Inadimplência</strong></h1>
+    </div>
+    <div class="header-right" id="ultimo-update">—</div>
+  </div>
+
+  <div id="destaque-wrap"></div>
+
+  <div class="section-title">Histórico</div>
+  <div class="lista" id="lista"></div>
+
+  <footer>
+    <span>Gerado automaticamente via GitHub Actions</span>
+    <span>lcvitoria/click</span>
+  </footer>
+
+</div>
+
+<script>
+fetch('relatorios.json?v=' + Date.now())
+  .then(r => r.json())
+  .then(({ relatorios }) => {
+    if (!relatorios || relatorios.length === 0) {
+      document.getElementById('lista').innerHTML =
+        '<div class="vazio"><strong>Nenhum relatório ainda</strong>O primeiro relatório será gerado na próxima execução agendada.</div>';
+      return;
+    }
+
+    // Último relatório em destaque
+    const ultimo = relatorios[0];
+    document.getElementById('destaque-wrap').innerHTML = `
+      <a href="relatorios/${ultimo.data}.html" class="destaque">
+        <div>
+          <div class="destaque-label">Último relatório</div>
+          <div class="destaque-data">${ultimo.label}</div>
+          <div class="destaque-meta">${ultimo.parcelas ? ultimo.parcelas + ' parcelas em atraso' : ''}</div>
+        </div>
+        <div class="destaque-arrow">→</div>
+      </a>
+    `;
+
+    document.getElementById('ultimo-update').textContent = 'Atualizado em ' + ultimo.label;
+
+    // Histórico (sem o primeiro)
+    const lista = document.getElementById('lista');
+    if (relatorios.length <= 1) {
+      lista.innerHTML = '<div class="vazio"><strong>Sem histórico anterior</strong>Os relatórios anteriores aparecerão aqui.</div>';
+      return;
+    }
+
+    relatorios.slice(1).forEach(r => {
+      const el = document.createElement('a');
+      el.href = `relatorios/${r.data}.html`;
+      el.className = 'item';
+      el.innerHTML = `
+        <div>
+          <div class="item-data">${r.label}</div>
+          <div class="item-meta">${r.parcelas ? r.parcelas + ' parcelas' : ''}</div>
+        </div>
+        <div class="item-arrow">→</div>
+      `;
+      lista.appendChild(el);
+    });
+  })
+  .catch(() => {
+    document.getElementById('lista').innerHTML =
+      '<div class="vazio"><strong>Carregando...</strong>Se esta mensagem persistir, o índice ainda não foi gerado.</div>';
+  });
+</script>
+</body>
+</html>
